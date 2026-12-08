@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "type": "dynamictrees:thick_branch_rings",
+      "resource": "cobblemon:block/wood/apricorn_log_top"
+    },
+    {
+      "type": "dynamictrees:thick_branch_rings",
+      "resource": "cobblemon:block/wood/stripped_apricorn_log_top"
+    },
+    {
+      "type": "dynamictrees:thick_branch_rings",
+      "resource": "cobblemon:block/wood/saccharine_log_top"
+    },
+    {
+      "type": "dynamictrees:thick_branch_rings",
+      "resource": "cobblemon:block/wood/stripped_saccharine_log_top"
+    }
+  ]
+}

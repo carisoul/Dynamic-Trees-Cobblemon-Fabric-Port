@@ -1,0 +1,7 @@
+.gradle/
+build/
+run/
+run-pack/
+*.log
+# Third-party mod jars used only for compiling; not redistributed.
+libs/

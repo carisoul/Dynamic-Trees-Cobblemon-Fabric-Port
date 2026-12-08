@@ -1,0 +1,124 @@
+plugins {
+    id 'fabric-loom' version '1.16-SNAPSHOT'
+}
+
+// Fabric 1.21.1 port of "Dynamic Trees for Cobblemon" (dtcobblemon) by Nyfaria and Max Hyper, MIT licensed.
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+def fabricLibs = file('../fabric-libs')
+
+repositories {
+    maven { url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/dtcobblemon.accesswidener')
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Compiled against, never bundled.
+    modCompileOnly files('libs/dynamictrees-fabric-1.21.1-1.7.2-BETA.jar')
+    modCompileOnly files('libs/ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar')
+    modCompileOnly files("${fabricLibs}/Cobblemon-fabric-1.8.4+1.21.1.jar")
+    modCompileOnly "net.fabricmc:fabric-language-kotlin:${project.flk_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'pack.mcmeta']) { expand 'version': project.version, 'mod_id': project.mod_id }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar { from('LICENSE') { rename { "${it}_${project.base.archivesName.get()}" } } }
+
+// ---------------------------------------------------------------------------------------------------------------
+// ./gradlew runPackClient
+// Production-style client like the real modpack: vanilla jar remapped by Fabric Loader to intermediary, and the real
+// Cobblemon / Dynamic Trees / dependency jars from the pack's mods folder copied into run-pack/mods, plus the devtest
+// smoke test (src/devtest, never packed into the mod jar). Screenshots land in run-pack/screenshots.
+// ---------------------------------------------------------------------------------------------------------------
+def packMods = file('../../mods')
+def packTestMods = ['fabric-api-0.116.18+1.21.1.jar', 'Cobblemon-fabric-1.8.4+1.21.1.jar',
+                    'dynamictrees-fabric-1.21.1-1.7.2-BETA.jar', 'ForgeConfigAPIPort-v21.1.6-1.21.1-Fabric.jar']
+if (project.hasProperty('withSodium')) packTestMods += 'sodium-fabric-0.8.13+mc1.21.1.jar'
+
+sourceSets {
+    devtest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
+loom {
+    mods {
+        "dtcobblemon" { sourceSet sourceSets.main }
+        "dtcobblemon_devtest" { sourceSet sourceSets.devtest }
+    }
+}
+
+def devtestJar = tasks.register('devtestJar', Jar) {
+    from sourceSets.devtest.output
+    archiveClassifier = 'devtest-dev'
+    destinationDirectory = layout.buildDirectory.dir('devlibs')
+}
+def remapDevtestJar = tasks.register('remapDevtestJar', net.fabricmc.loom.task.RemapJarTask) {
+    inputFile = devtestJar.flatMap { it.archiveFile }
+    archiveClassifier = 'devtest'
+    destinationDirectory = layout.buildDirectory.dir('devtest-jar')
+    classpath.from(sourceSets.main.output.classesDirs)
+}
+
+tasks.register('runPackClient', JavaExec) {
+    group = 'verification'
+    description = 'Runs a production-style client with Cobblemon, Dynamic Trees, this mod and the devtest smoke test.'
+    dependsOn tasks.named('remapJar'), remapDevtestJar
+
+    def runDir = file('run-pack')
+    def clientJar = new File(gradle.gradleUserHomeDir, "caches/fabric-loom/${project.minecraft_version}/minecraft-client.jar")
+    def single = { String notation ->
+        configurations.detachedConfiguration(dependencies.create(notation)).tap { transitive = false }
+    }
+
+    classpath = files(single("net.fabricmc:fabric-loader:${project.loader_version}"),
+            single("net.fabricmc:intermediary:${project.minecraft_version}:v2"),
+            configurations.loaderLibraries, configurations.minecraftRuntimeLibraries, clientJar)
+    mainClass = 'net.fabricmc.loader.impl.launch.knot.KnotClient'
+    workingDir = runDir
+    jvmArgs '-Xmx4G'
+    if (project.hasProperty('dbOnly')) systemProperty 'devtest.dbOnly', 'true'
+    systemProperty 'fabric.gameJarPath', clientJar.absolutePath
+    args '--version', project.minecraft_version, '--accessToken', '0', '--username', 'DTCTest',
+            '--assetIndex', "${project.minecraft_version}-17",
+            '--assetsDir', new File(gradle.gradleUserHomeDir, 'caches/fabric-loom/assets').absolutePath,
+            '--gameDir', runDir.absolutePath, '--width', '1280', '--height', '720'
+
+    doFirst {
+        runDir.mkdirs()
+        def modsDir = new File(runDir, 'mods')
+        project.delete(modsDir)
+        project.copy {
+            from packTestMods.collect { new File(packMods, it) }
+            from tasks.named('remapJar').flatMap { it.archiveFile }
+            from remapDevtestJar.flatMap { it.archiveFile }
+            into modsDir
+        }
+    }
+}

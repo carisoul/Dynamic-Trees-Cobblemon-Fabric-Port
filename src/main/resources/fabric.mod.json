@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "dtcobblemon",
+  "version": "${version}",
+  "name": "Dynamic Trees for Cobblemon",
+  "description": "Compatibility mod between Dynamic Trees and Cobblemon: dynamic apricorn and saccharine trees. Unofficial Fabric 1.21.1 port.",
+  "authors": ["Nyfaria", "Max Hyper"],
+  "contributors": ["Fabric port"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.dtteam.dtcobblemon.DynamicTreesCobblemon"],
+    "client": ["com.dtteam.dtcobblemon.client.DynamicTreesCobblemonClient"],
+    "dynamictrees": ["com.dtteam.dtcobblemon.DynamicTreesCobblemon"]
+  },
+  "mixins": ["dtcobblemon.mixins.json"],
+  "accessWidener": "dtcobblemon.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "fabric-api": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "dynamictrees": ">=1.7.2",
+    "cobblemon": ">=1.7.0"
+  },
+  "suggests": {
+    "dynamictreesplus": "*"
+  }
+}

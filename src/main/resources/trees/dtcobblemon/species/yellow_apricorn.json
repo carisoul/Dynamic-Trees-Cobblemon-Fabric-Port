@@ -1,0 +1,34 @@
+{
+    "family": "dtcobblemon:apricorn",
+    "tapering": 0.6,
+    "signal_energy": 8.0,
+    "growth_rate": 0.8,
+    "lowest_branch_height": 4,
+    "soil_longevity": 4,
+    "leaves_properties": "dtcobblemon:apricorn",
+    "perfect_biomes": { "types": [ "overworld" ] },
+    "primitive_saplings": [
+        "cobblemon:yellow_apricorn_seed",
+        {
+            "sapling_item": "cobblemon:yellow_apricorn",
+            "can_craft_seed_to_sapling": false
+        }
+    ],
+    "generate_seed": true,
+    "generate_sapling": true,
+    "fruits": [
+        "dtcobblemon:yellow_apricorn"
+    ],
+    "features" : [
+        {
+            "name": "fruit",
+            "properties": {
+                "fruit": "dtcobblemon:yellow_apricorn",
+                "fruiting_radius": 3
+            }
+        }
+    ],
+    "texture_overrides":{
+        "seed": "cobblemon:item/wood/yellow_apricorn_seed"
+    }
+}

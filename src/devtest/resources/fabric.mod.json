@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "dtcobblemon_devtest",
+  "version": "0.0.0",
+  "name": "dtcobblemon devtest",
+  "environment": "client",
+  "entrypoints": { "client": ["com.dtteam.dtcobblemon.devtest.DevTest"] },
+  "depends": { "dtcobblemon": "*" }
+}

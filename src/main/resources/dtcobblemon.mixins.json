@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "com.dtteam.dtcobblemon.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BeeEntityMixin",
+    "CobblemonTreeCancelerMixin",
+    "OmniPathNavigationMixin",
+    "PlaceHoneyInSacLeavesTaskConfigMixin",
+    "SaccharineSlatheredDetectorMixin",
+    "SaccharineSlatheredInfluenceMixin",
+    "SacLeavesSensorMixin",
+    "TreesResourceManagerMixin"
+  ],
+  "client": [
+    "SaccharineParticlesHandlerMixin"
+  ],
+  "injectors": {
+    "maxShiftBy": 2
+  },
+  "minVersion": "0.8.5"
+}

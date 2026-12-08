@@ -1,0 +1,33 @@
+{
+  "family": "dtcobblemon:saccharine",
+  "tapering": 0.4,
+  "signal_energy": 12.0,
+  "up_probability": 3,
+  "lowest_branch_height": 3,
+  "growth_rate": 0.8,
+  "growth_logic_kit": {
+    "name": "conifer",
+    "properties": {
+      "energy_divisor": 1,
+      "horizontal_limiter": 1.5
+    }
+  },
+  "leaves_properties": "dtcobblemon:saccharine",
+  "perfect_biomes": { "tag": "#cobblemon:has_feature/saccharine_tree" },
+  "primitive_sapling": "cobblemon:saccharine_sapling",
+  "acceptable_soils": ["dirt_like"],
+  "world_gen_acceptable_soils": ["snow_like"],
+  "features" : [
+    {
+      "name": "dtcobblemon:saccharine_bee_nest",
+      "properties": {
+        "combee_probability": 0.5,
+        "combee_min_level": 5,
+        "combee_max_level": 15
+      }
+    }
+  ],
+  "lang_overrides": {
+    "seed": "Saccharine Cone"
+  }
+}
